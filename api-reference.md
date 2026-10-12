@@ -3,7 +3,7 @@
 > Source: [FrankfurterApiClient](src/client.ts)
 
 <details>
-<summary><code>getCurrencies(request: FrankfurterApiClient.GetCurrenciesRequest, options?: RequestOptions): ApiPromise&lt;Currency[], ResponseError&gt;</code></summary>
+<summary><code>getCurrencies(request: FrankfurterApiClient.GetCurrenciesRequest, options?: RequestOptions): ApiPromise&lt;Currency[], ApiError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -25,10 +25,10 @@ Returns available currencies with their names and date ranges. By default, only 
 
 ```ts
 try {
-  const response = await client.getCurrencies();
+  const response = await client.getCurrencies({ providers: "ECB,TCMB" });
   // TODO: Handle 'response' of type Currency[]
 } catch (err) {
-  // TODO: Handle 'err' of type ResponseError, where 'err.payload' is of type Undeclared
+  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
 }
 ```
 
@@ -41,12 +41,12 @@ try {
 <dd>
 
 ```ts
-const result = await client.getCurrencies().asApiResult();
+const result = await client.getCurrencies({ providers: "ECB,TCMB" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type Currency[]
 } else {
-  // TODO: Use 'result.errorMessage' and 'result.error' of type Undeclared
+  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
 }
 ```
 
@@ -74,14 +74,14 @@ if (result.ok) {
 **Direct**: `await client.getCurrencies(request)`
 
 - **OnSuccess**: <code>[Currency](src/models/currency.ts)[]</code>
-- **OnError**: throws <code>[ResponseError](src/core/response-error.ts)</code>, with `err.payload` of type <code>[Undeclared](src/core/response-error.ts)</code>
+- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
 
 **As ApiResult**: `await client.getCurrencies(request).asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Currency[], ResponseError&gt;</code>, with `result.value` of type <code>[Currency](src/models/currency.ts)[]</code>
-- **OnError**: `result.error` of type <code>[Undeclared](src/core/response-error.ts)</code>, with `result.errorMessage`
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Currency[], ApiError&gt;</code>, with `result.value` of type <code>[Currency](src/models/currency.ts)[]</code>
+- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
 
-**Always thrown**: <code>[FrankfurterApiError](src/core/errors.ts)</code>
+**Thrown**: <code>[FrankfurterApiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -114,7 +114,7 @@ Returns details for a single currency, including provider information or peg met
 
 ```ts
 try {
-  const response = await client.getCurrency({ code });
+  const response = await client.getCurrency({ code: "USD" });
   // TODO: Handle 'response' of type CurrencyDetail
 } catch (err) {
   // TODO: Handle 'err' of type FrankfurterApiClient.GetCurrencyError, discriminated with 'err.payload.kind'
@@ -130,12 +130,12 @@ try {
 <dd>
 
 ```ts
-const result = await client.getCurrency({ code }).asApiResult();
+const result = await client.getCurrency({ code: "USD" }).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type CurrencyDetail
 } else {
-  // TODO: Use 'result.errorMessage' and 'result.error', discriminated with 'result.error.kind'
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
 ```
 
@@ -167,9 +167,9 @@ if (result.ok) {
 **As ApiResult**: `await client.getCurrency(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;CurrencyDetail, FrankfurterApiClient.GetCurrencyError&gt;</code>, with `result.value` of type <code>[CurrencyDetail](src/models/currency-detail.ts)</code>
-- **OnError**: `result.error` discriminated on `kind`, with `result.errorMessage`
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Always thrown**: <code>[FrankfurterApiError](src/core/errors.ts)</code>
+**Thrown**: <code>[FrankfurterApiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -180,7 +180,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getProviders(options?: RequestOptions): ApiPromise&lt;Provider[], ResponseError&gt;</code></summary>
+<summary><code>getProviders(options?: RequestOptions): ApiPromise&lt;Provider[], ApiError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -205,7 +205,7 @@ try {
   const response = await client.getProviders();
   // TODO: Handle 'response' of type Provider[]
 } catch (err) {
-  // TODO: Handle 'err' of type ResponseError, where 'err.payload' is of type Undeclared
+  // TODO: Handle 'err' of type ApiError, where 'err.payload' is always the Undeclared arm
 }
 ```
 
@@ -223,7 +223,7 @@ const result = await client.getProviders().asApiResult();
 if (result.ok) {
   // TODO: Use 'result.value' of type Provider[]
 } else {
-  // TODO: Use 'result.errorMessage' and 'result.error' of type Undeclared
+  // TODO: Handle 'result', where 'result.payload' is always the Undeclared arm
 }
 ```
 
@@ -238,14 +238,14 @@ if (result.ok) {
 **Direct**: `await client.getProviders()`
 
 - **OnSuccess**: <code>[Provider](src/models/provider.ts)[]</code>
-- **OnError**: throws <code>[ResponseError](src/core/response-error.ts)</code>, with `err.payload` of type <code>[Undeclared](src/core/response-error.ts)</code>
+- **OnError**: throws <code>[ApiError](src/core/api-error.ts)</code>, with `err.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm
 
 **As ApiResult**: `await client.getProviders().asApiResult()`
 
-- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Provider[], ResponseError&gt;</code>, with `result.value` of type <code>[Provider](src/models/provider.ts)[]</code>
-- **OnError**: `result.error` of type <code>[Undeclared](src/core/response-error.ts)</code>, with `result.errorMessage`
+- **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Provider[], ApiError&gt;</code>, with `result.value` of type <code>[Provider](src/models/provider.ts)[]</code>
+- **OnError**: `result.payload` always the <code>[Undeclared](src/core/api-error.ts)</code> arm, with `result.message`
 
-**Always thrown**: <code>[FrankfurterApiError](src/core/errors.ts)</code>
+**Thrown**: <code>[FrankfurterApiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -278,7 +278,12 @@ Returns the blended exchange rate for a single currency pair. Without a date par
 
 ```ts
 try {
-  const response = await client.getRate({ base, quote });
+  const response = await client.getRate({
+    base: "EUR",
+    quote: "USD",
+    date: "2024-01-15",
+    providers: "ECB,TCMB",
+  });
   // TODO: Handle 'response' of type Rate
 } catch (err) {
   // TODO: Handle 'err' of type FrankfurterApiClient.GetRateError, discriminated with 'err.payload.kind'
@@ -294,12 +299,17 @@ try {
 <dd>
 
 ```ts
-const result = await client.getRate({ base, quote }).asApiResult();
+const result = await client.getRate({
+  base: "EUR",
+  quote: "USD",
+  date: "2024-01-15",
+  providers: "ECB,TCMB",
+}).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type Rate
 } else {
-  // TODO: Use 'result.errorMessage' and 'result.error', discriminated with 'result.error.kind'
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
 ```
 
@@ -334,9 +344,9 @@ if (result.ok) {
 **As ApiResult**: `await client.getRate(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Rate, FrankfurterApiClient.GetRateError&gt;</code>, with `result.value` of type <code>[Rate](src/models/rate.ts)</code>
-- **OnError**: `result.error` discriminated on `kind`, with `result.errorMessage`
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Always thrown**: <code>[FrankfurterApiError](src/core/errors.ts)</code>
+**Thrown**: <code>[FrankfurterApiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>
@@ -369,7 +379,16 @@ Returns exchange rates blended across providers. Without date params, returns th
 
 ```ts
 try {
-  const response = await client.getRates();
+  const response = await client.getRates({
+    date: "2024-01-15",
+    from: "2024-01-01",
+    to: "2024-01-31",
+    base: "USD",
+    quotes: "USD,GBP,JPY",
+    providers: "ECB,TCMB",
+    group: Group.Month,
+    expand: Expand.Providers,
+  });
   // TODO: Handle 'response' of type Rate[]
 } catch (err) {
   // TODO: Handle 'err' of type FrankfurterApiClient.GetRatesError, discriminated with 'err.payload.kind'
@@ -385,12 +404,21 @@ try {
 <dd>
 
 ```ts
-const result = await client.getRates().asApiResult();
+const result = await client.getRates({
+  date: "2024-01-15",
+  from: "2024-01-01",
+  to: "2024-01-31",
+  base: "USD",
+  quotes: "USD,GBP,JPY",
+  providers: "ECB,TCMB",
+  group: Group.Month,
+  expand: Expand.Providers,
+}).asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type Rate[]
 } else {
-  // TODO: Use 'result.errorMessage' and 'result.error', discriminated with 'result.error.kind'
+  // TODO: Handle 'result', discriminated with 'result.payload.kind'
 }
 ```
 
@@ -429,9 +457,9 @@ if (result.ok) {
 **As ApiResult**: `await client.getRates(request).asApiResult()`
 
 - **OnSuccess**: <code>[ApiResult](src/core/api-promise.ts)&lt;Rate[], FrankfurterApiClient.GetRatesError&gt;</code>, with `result.value` of type <code>[Rate](src/models/rate.ts)[]</code>
-- **OnError**: `result.error` discriminated on `kind`, with `result.errorMessage`
+- **OnError**: `result.payload` discriminated on `kind`, with `result.message`
 
-**Always thrown**: <code>[FrankfurterApiError](src/core/errors.ts)</code>
+**Thrown**: <code>[FrankfurterApiError](src/core/errors.ts)</code> on any operational failure — a caller abort and a programmer error stay outside the family and reach you raw
 
 </dd>
 </dl>

@@ -6,16 +6,16 @@ Accessor: `client` (the client itself) · Source: `src/client.ts` · 5 operation
 
 Operations the spec leaves untagged are methods on the client rather than on a resource, so there is no accessor property to go through. The request type still lives in a namespace merged onto the exported class, so you write `FrankfurterApiClient.GetCurrenciesRequest`.
 
-**Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `frankfurter-api`; the `Source` path is where to **read** the shape, never what to import. `ResponseError` and the runtime error family are excluded — see sdk-map.md.
+**Type sources**: every type an operation names, with the file that declares it and the schema value exported beside it. Import every name from `frankfurter-api`; the `Source` path is where to **read** the shape, never what to import. `ApiError`, the runtime error family and the file vocabulary are excluded — see sdk-map.md.
 
 ### getCurrencies
 
-- **Signature**: `getCurrencies(request: FrankfurterApiClient.GetCurrenciesRequest, options?: RequestOptions): ApiPromise<Currency[], ResponseError>`
+- **Signature**: `getCurrencies(request: FrankfurterApiClient.GetCurrenciesRequest, options?: RequestOptions): ApiPromise<Currency[], ApiError>`
 - **Wire**: `GET /currencies`
 - **Auth**: none — public; no credential is sent
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `Currency[]` — a bare `application/json` array; the success type *is* the array, not a wrapper model
-- **Error**: `ResponseError` — untyped, `payload.kind` always `"undeclared"`
+- **Error**: `FrankfurterApiError` with `kind: "api"` — untyped, `payload.kind` always `"undeclared"`
 
 **Fields** — `FrankfurterApiClient.GetCurrenciesRequest` (2):
 
@@ -36,7 +36,7 @@ Operations the spec leaves untagged are methods on the client rather than on a r
 - **Auth**: none — public; no credential is sent
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `CurrencyDetail`
-- **Error**: `FrankfurterApiClient.GetCurrencyError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `FrankfurterApiError` with `kind: "api"`, an instance of `FrankfurterApiClient.GetCurrencyError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"notFound1"` [404] `NotFound1` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `FrankfurterApiClient.GetCurrencyRequest` (1):
@@ -52,12 +52,12 @@ Operations the spec leaves untagged are methods on the client rather than on a r
 
 ### getProviders
 
-- **Signature**: `getProviders(options?: RequestOptions): ApiPromise<Provider[], ResponseError>`
+- **Signature**: `getProviders(options?: RequestOptions): ApiPromise<Provider[], ApiError>`
 - **Wire**: `GET /providers`
 - **Auth**: none — public; no credential is sent
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `Provider[]` — a bare `application/json` array; the success type *is* the array, not a wrapper model
-- **Error**: `ResponseError` — untyped, `payload.kind` always `"undeclared"`
+- **Error**: `FrankfurterApiError` with `kind: "api"` — untyped, `payload.kind` always `"undeclared"`
 
 | Type | Schema value | Source |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ Operations the spec leaves untagged are methods on the client rather than on a r
 - **Auth**: none — public; no credential is sent
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `Rate`
-- **Error**: `FrankfurterApiClient.GetRateError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `FrankfurterApiError` with `kind: "api"`, an instance of `FrankfurterApiClient.GetRateError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"unprocessableEntity1"` [422] `UnprocessableEntity1` · `"notFound1"` [404] `NotFound1` · `"serviceUnavailable1"` [503] `ServiceUnavailable1` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `FrankfurterApiClient.GetRateRequest` (4):
@@ -96,7 +96,7 @@ Operations the spec leaves untagged are methods on the client rather than on a r
 - **Auth**: none — public; no credential is sent
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `Rate[]` — a bare `application/json` array; the success type *is* the array, not a wrapper model
-- **Error**: `FrankfurterApiClient.GetRatesError` — **typed arms**, narrowed on `err.payload.kind`
+- **Error**: `FrankfurterApiError` with `kind: "api"`, an instance of `FrankfurterApiClient.GetRatesError` — **typed arms**, narrowed on `err.payload.kind`
 - **Error arms**: `"unprocessableEntity1"` [422] `UnprocessableEntity1` · `"notFound1"` [404] `NotFound1` · `"serviceUnavailable1"` [503] `ServiceUnavailable1` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `FrankfurterApiClient.GetRatesRequest` (8):

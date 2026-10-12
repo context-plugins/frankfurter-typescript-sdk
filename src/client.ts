@@ -1,9 +1,11 @@
-import { DEFAULT_CLIENT_OPTIONS, type ClientOptions } from "./client-options.js";
+import type { ClientOptions } from "./client-options.js";
+import { ApiError, type Declared, type ErrorDecoders, type ErrorPayload } from "./core/api-error.js";
 import type { ApiPromise } from "./core/api-promise.js";
 import type { RequestOptions } from "./core/api-request.js";
 import { noneAuth } from "./core/auth/schemes.js";
+import { buildCoreClientOptions } from "./core/client-options.js";
 import { RawClient } from "./core/raw-client.js";
-import { ResponseError, type Declared, type ErrorDecoders } from "./core/response-error.js";
+import * as host from "./core/runtime-environment.js";
 import * as s from "./core/validation/index.js";
 import { currencyDetailSchema, type CurrencyDetail } from "./models/currency-detail.js";
 import { currencySchema, type Currency } from "./models/currency.js";
@@ -25,18 +27,22 @@ export class FrankfurterApiClient {
   readonly #rawClient: RawClient;
   readonly #servers: Servers;
 
-  constructor(clientOptions: Partial<ClientOptions> = {}) {
-    const options = { ...DEFAULT_CLIENT_OPTIONS, ...clientOptions };
-
+  constructor(options: ClientOptions = {}) {
     this.#rawClient = new RawClient({
-      timeout: options.timeout,
-      defaultHeaders: [],
+      ...buildCoreClientOptions(options, "FRANKFURTER_API_CLIENT_LOG"),
+      defaultHeaders: [
+        { name: "User-Agent", value: "FrankfurterApiClient/2.1.1 TypeScript", schema: s.string() },
+        { name: "X-APIMatic-Lang", value: "TypeScript", schema: s.string() },
+        { name: "X-APIMatic-Package-Version", value: "2.1.1", schema: s.string() },
+        { name: "X-APIMatic-Gen-Version", value: "4.0.0", schema: s.string() },
+        { name: "X-APIMatic-OS", value: host.operatingSystem(), schema: s.optional(s.string()) },
+        { name: "X-APIMatic-Runtime", value: host.runtimeDescription(), schema: s.optional(s.string()) },
+      ],
       defaultQuery: [],
       defaultPathParams: [],
-      fetch: options.fetch,
     });
 
-    this.#servers = buildServers(options.serverEnvironment, options.serverOptions);
+    this.#servers = buildServers(options);
   }
 
   /**
@@ -48,29 +54,32 @@ export class FrankfurterApiClient {
    *
    * @returns Available currencies
    *
-   * @throws {@link ResponseError} when the API answers with an error status
+   * @throws {@link ApiError} when the API answers with an error status
    *
    * @throws {@link FrankfurterApiError} when no usable response was produced: a connection failure,
-   * a timeout, an abort, a schema violation, or a credential that could not be obtained
+   * a timeout, a body that would not decode, a value that would not encode, or a credential that
+   * could not be obtained
    */
   getCurrencies(
     request: FrankfurterApiClient.GetCurrenciesRequest,
     options?: RequestOptions,
-  ): ApiPromise<Currency[], ResponseError> {
-    return this.#rawClient.execute<Currency[], ResponseError>(
+  ): ApiPromise<Currency[], ApiError> {
+    return this.#rawClient.execute(
       {
         method: "GET",
-        url: this.#servers.default("/currencies"),
+        urlTemplate: this.#servers.default("/currencies"),
         auth: noneAuth,
+        pathParams: [],
         query: [
           { name: "scope", value: request.scope, schema: s.optional(s.lazy(() => scopeSchema)) },
           { name: "providers", value: request.providers, schema: s.optional(s.string()) },
         ],
+        headers: [],
         body: { kind: "empty" },
       },
       {
         success: { kind: "json", schema: s.array(s.lazy(() => currencySchema)) },
-        errorFactory: ResponseError,
+        errorFactory: ApiError,
       },
       options,
     );
@@ -88,7 +97,8 @@ export class FrankfurterApiClient {
    * — narrow on `err.payload.kind`
    *
    * @throws {@link FrankfurterApiError} when no usable response was produced: a connection failure,
-   * a timeout, an abort, a schema violation, or a credential that could not be obtained
+   * a timeout, a body that would not decode, a value that would not encode, or a credential that
+   * could not be obtained
    */
   getCurrency(
     request: FrankfurterApiClient.GetCurrencyRequest,
@@ -97,9 +107,11 @@ export class FrankfurterApiClient {
     return this.#rawClient.execute(
       {
         method: "GET",
-        url: this.#servers.default("/currency/{code}"),
+        urlTemplate: this.#servers.default("/currency/{code}"),
         auth: noneAuth,
         pathParams: [{ name: "code", value: request.code, schema: s.string() }],
+        query: [],
+        headers: [],
         body: { kind: "empty" },
       },
       {
@@ -118,22 +130,26 @@ export class FrankfurterApiClient {
    *
    * @returns Available providers
    *
-   * @throws {@link ResponseError} when the API answers with an error status
+   * @throws {@link ApiError} when the API answers with an error status
    *
    * @throws {@link FrankfurterApiError} when no usable response was produced: a connection failure,
-   * a timeout, an abort, a schema violation, or a credential that could not be obtained
+   * a timeout, a body that would not decode, a value that would not encode, or a credential that
+   * could not be obtained
    */
-  getProviders(options?: RequestOptions): ApiPromise<Provider[], ResponseError> {
-    return this.#rawClient.execute<Provider[], ResponseError>(
+  getProviders(options?: RequestOptions): ApiPromise<Provider[], ApiError> {
+    return this.#rawClient.execute(
       {
         method: "GET",
-        url: this.#servers.default("/providers"),
+        urlTemplate: this.#servers.default("/providers"),
         auth: noneAuth,
+        pathParams: [],
+        query: [],
+        headers: [],
         body: { kind: "empty" },
       },
       {
         success: { kind: "json", schema: s.array(s.lazy(() => providerSchema)) },
-        errorFactory: ResponseError,
+        errorFactory: ApiError,
       },
       options,
     );
@@ -152,7 +168,8 @@ export class FrankfurterApiClient {
    * narrow on `err.payload.kind`
    *
    * @throws {@link FrankfurterApiError} when no usable response was produced: a connection failure,
-   * a timeout, an abort, a schema violation, or a credential that could not be obtained
+   * a timeout, a body that would not decode, a value that would not encode, or a credential that
+   * could not be obtained
    */
   getRate(
     request: FrankfurterApiClient.GetRateRequest,
@@ -161,7 +178,7 @@ export class FrankfurterApiClient {
     return this.#rawClient.execute(
       {
         method: "GET",
-        url: this.#servers.default("/rate/{base}/{quote}"),
+        urlTemplate: this.#servers.default("/rate/{base}/{quote}"),
         auth: noneAuth,
         pathParams: [
           { name: "base", value: request.base, schema: s.string() },
@@ -171,6 +188,7 @@ export class FrankfurterApiClient {
           { name: "date", value: request.date, schema: s.optional(s.dateOnly()) },
           { name: "providers", value: request.providers, schema: s.optional(s.string()) },
         ],
+        headers: [],
         body: { kind: "empty" },
       },
       {
@@ -201,7 +219,8 @@ export class FrankfurterApiClient {
    * narrow on `err.payload.kind`
    *
    * @throws {@link FrankfurterApiError} when no usable response was produced: a connection failure,
-   * a timeout, an abort, a schema violation, or a credential that could not be obtained
+   * a timeout, a body that would not decode, a value that would not encode, or a credential that
+   * could not be obtained
    */
   getRates(
     request: FrankfurterApiClient.GetRatesRequest,
@@ -210,8 +229,9 @@ export class FrankfurterApiClient {
     return this.#rawClient.execute(
       {
         method: "GET",
-        url: this.#servers.default("/rates"),
+        urlTemplate: this.#servers.default("/rates"),
         auth: noneAuth,
+        pathParams: [],
         query: [
           { name: "date", value: request.date, schema: s.optional(s.dateOnly()) },
           { name: "from", value: request.from, schema: s.optional(s.dateOnly()) },
@@ -222,6 +242,7 @@ export class FrankfurterApiClient {
           { name: "group", value: request.group, schema: s.optional(s.lazy(() => groupSchema)) },
           { name: "expand", value: request.expand, schema: s.optional(s.lazy(() => expandSchema)) },
         ],
+        headers: [],
         body: { kind: "empty" },
       },
       {
@@ -245,7 +266,9 @@ export namespace FrankfurterApiClient {
     code: string;
   };
 
-  export class GetCurrencyError extends ResponseError<Declared<"notFound1", NotFound1>> {
+  export class GetCurrencyError extends ApiError {
+    declare readonly payload: ErrorPayload<Declared<"notFound1", NotFound1>>;
+
     static readonly errors: ErrorDecoders<GetCurrencyError> = [
       { on: 404, kind: "notFound1", decode: { kind: "json", schema: notFound1Schema } },
     ];
@@ -260,11 +283,13 @@ export namespace FrankfurterApiClient {
     providers?: string;
   };
 
-  export class GetRateError extends ResponseError<
-    | Declared<"unprocessableEntity1", UnprocessableEntity1>
-    | Declared<"notFound1", NotFound1>
-    | Declared<"serviceUnavailable1", ServiceUnavailable1>
-  > {
+  export class GetRateError extends ApiError {
+    declare readonly payload: ErrorPayload<
+      | Declared<"unprocessableEntity1", UnprocessableEntity1>
+      | Declared<"notFound1", NotFound1>
+      | Declared<"serviceUnavailable1", ServiceUnavailable1>
+    >;
+
     static readonly errors: ErrorDecoders<GetRateError> = [
       { on: 422, kind: "unprocessableEntity1", decode: { kind: "json", schema: unprocessableEntity1Schema } },
       { on: 404, kind: "notFound1", decode: { kind: "json", schema: notFound1Schema } },
@@ -299,11 +324,13 @@ export namespace FrankfurterApiClient {
     expand?: Expand;
   };
 
-  export class GetRatesError extends ResponseError<
-    | Declared<"unprocessableEntity1", UnprocessableEntity1>
-    | Declared<"notFound1", NotFound1>
-    | Declared<"serviceUnavailable1", ServiceUnavailable1>
-  > {
+  export class GetRatesError extends ApiError {
+    declare readonly payload: ErrorPayload<
+      | Declared<"unprocessableEntity1", UnprocessableEntity1>
+      | Declared<"notFound1", NotFound1>
+      | Declared<"serviceUnavailable1", ServiceUnavailable1>
+    >;
+
     static readonly errors: ErrorDecoders<GetRatesError> = [
       { on: 422, kind: "unprocessableEntity1", decode: { kind: "json", schema: unprocessableEntity1Schema } },
       { on: 404, kind: "notFound1", decode: { kind: "json", schema: notFound1Schema } },

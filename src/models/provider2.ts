@@ -15,6 +15,6 @@ export type Provider2 = {
 export const provider2Schema: Schema<Provider2> = s.object<Provider2>({
   key: s.string(),
   date: s.dateOnly(),
-  rate: s.number(),
+  rate: s.float64(),
   excluded: s.optional(s.boolean()),
 });

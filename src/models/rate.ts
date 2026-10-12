@@ -25,6 +25,6 @@ export const rateSchema: Schema<Rate> = s.object<Rate>({
   date: s.dateOnly(),
   base: s.string(),
   quote: s.string(),
-  rate: s.number(),
+  rate: s.float64(),
   providers: s.optional(s.array(s.lazy(() => provider2Schema))),
 });

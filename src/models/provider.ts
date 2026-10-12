@@ -50,7 +50,7 @@ export const providerSchema: Schema<Provider> = s.object<Provider>({
   startDate: s.optionalNullable(s.dateOnly()),
   endDate: s.optionalNullable(s.dateOnly()),
   publishCadence: s.optionalNullable(s.lazy(() => publishCadenceSchema)),
-  publishesMissed: s.optionalNullable(s.number()),
+  publishesMissed: s.optionalNullable(s.int()),
   currencies: s.array(s.string()),
   _keysMap: {
     countryCode: "country_code",

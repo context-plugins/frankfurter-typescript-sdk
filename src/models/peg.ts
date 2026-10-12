@@ -11,7 +11,7 @@ export type Peg = {
 
 export const pegSchema: Schema<Peg> = s.object<Peg>({
   base: s.optional(s.string()),
-  rate: s.optional(s.number()),
+  rate: s.optional(s.float64()),
   authority: s.optional(s.string()),
   source: s.optional(s.string()),
 });

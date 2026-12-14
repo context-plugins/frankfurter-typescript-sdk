@@ -4,7 +4,7 @@ import { resolveBaseUrl } from "./core/url.js";
 import * as s from "./core/validation/index.js";
 
 export type Servers = {
-  default: <Path extends string>(subPath: Path) => UrlTemplate<Path>;
+  default: (subPath: string) => UrlTemplate;
 };
 
 const serverSchemas = {

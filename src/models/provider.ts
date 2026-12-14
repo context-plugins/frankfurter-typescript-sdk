@@ -1,5 +1,5 @@
 import * as s from "../core/validation/index.js";
-import type { Schema } from "../core/validation/schema.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
 import { publishCadenceSchema, type PublishCadence } from "./publish-cadence.js";
 
 export type Provider = {
@@ -37,9 +37,11 @@ export type Provider = {
   publishesMissed?: number | null;
   /** Currency codes covered by this provider */
   currencies: string[];
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
 };
 
-export const providerSchema: Schema<Provider> = s.object<Provider>({
+const providerProperties: s.Shape<Provider> = {
   key: s.string(),
   name: s.string(),
   countryCode: s.optionalNullable(s.string()),
@@ -63,4 +65,20 @@ export const providerSchema: Schema<Provider> = s.object<Provider>({
     publishCadence: "publish_cadence",
     publishesMissed: "publishes_missed",
   },
+};
+
+export const providerInternalSchema: Schema<Provider> = s.object<Provider>(providerProperties, {
+  additionalProperties: s.json(),
 });
+
+export const providerSchema: Schema<Provider> = s.lazySchema(() =>
+  s.object<Provider>(
+    {
+      ...providerProperties,
+      dataUrl: s.optionalNullable(s.string().check(s.url())),
+      termsUrl: s.optionalNullable(s.string().check(s.url())),
+      publishesMissed: s.optionalNullable(s.int().check(s.gte(0))),
+    },
+    { additionalProperties: s.json() },
+  ),
+);

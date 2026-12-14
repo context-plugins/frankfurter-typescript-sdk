@@ -1,22 +1,29 @@
 import type { ClientOptions } from "./client-options.js";
-import { ApiError, type Declared, type ErrorDecoders, type ErrorPayload } from "./core/api-error.js";
+import { ApiError, type Declared, type Undeclared } from "./core/api-error.js";
 import type { ApiPromise } from "./core/api-promise.js";
 import type { RequestOptions } from "./core/api-request.js";
 import { noneAuth } from "./core/auth/schemes.js";
 import { buildCoreClientOptions } from "./core/client-options.js";
 import { RawClient } from "./core/raw-client.js";
+import type { ErrorDecoders } from "./core/response-decoder.js";
 import * as host from "./core/runtime-environment.js";
 import * as s from "./core/validation/index.js";
-import { currencyDetailSchema, type CurrencyDetail } from "./models/currency-detail.js";
+import { currencyDetailInternalSchema, type CurrencyDetail } from "./models/currency-detail.js";
 import { currencySchema, type Currency } from "./models/currency.js";
 import { expandSchema, type Expand } from "./models/expand.js";
 import { groupSchema, type Group } from "./models/group.js";
-import { notFound1Schema, type NotFound1 } from "./models/not-found1.js";
-import { providerSchema, type Provider } from "./models/provider.js";
-import { rateSchema, type Rate } from "./models/rate.js";
+import { notFoundModelSchema, type NotFoundModel } from "./models/not-found-model.js";
+import { providerInternalSchema, type Provider } from "./models/provider.js";
+import { rateInternalSchema, type Rate } from "./models/rate.js";
 import { scopeSchema, type Scope } from "./models/scope.js";
-import { serviceUnavailable1Schema, type ServiceUnavailable1 } from "./models/service-unavailable1.js";
-import { unprocessableEntity1Schema, type UnprocessableEntity1 } from "./models/unprocessable-entity1.js";
+import {
+  serviceUnavailableModelSchema,
+  type ServiceUnavailableModel,
+} from "./models/service-unavailable-model.js";
+import {
+  unprocessableEntityModelSchema,
+  type UnprocessableEntityModel,
+} from "./models/unprocessable-entity-model.js";
 import { buildServers, type Servers } from "./servers.js";
 
 /**
@@ -29,7 +36,7 @@ export class FrankfurterApiClient {
 
   constructor(options: ClientOptions = {}) {
     this.#rawClient = new RawClient({
-      ...buildCoreClientOptions(options, "FRANKFURTER_API_CLIENT_LOG"),
+      ...buildCoreClientOptions(options, "FRANKFURTER_API_LOG"),
       defaultHeaders: [
         { name: "User-Agent", value: "FrankfurterApiClient/2.1.1 TypeScript", schema: s.string() },
         { name: "X-APIMatic-Lang", value: "TypeScript", schema: s.string() },
@@ -61,7 +68,7 @@ export class FrankfurterApiClient {
    * could not be obtained
    */
   getCurrencies(
-    request: FrankfurterApiClient.GetCurrenciesRequest,
+    request: FrankfurterApiClient.GetCurrenciesRequest = {},
     options?: RequestOptions,
   ): ApiPromise<Currency[], ApiError> {
     return this.#rawClient.execute(
@@ -115,7 +122,7 @@ export class FrankfurterApiClient {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: currencyDetailSchema },
+        success: { kind: "json", schema: currencyDetailInternalSchema },
         errorFactory: FrankfurterApiClient.GetCurrencyError,
       },
       options,
@@ -148,7 +155,7 @@ export class FrankfurterApiClient {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: s.array(s.lazy(() => providerSchema)) },
+        success: { kind: "json", schema: s.array(s.lazy(() => providerInternalSchema)) },
         errorFactory: ApiError,
       },
       options,
@@ -192,7 +199,7 @@ export class FrankfurterApiClient {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: rateSchema },
+        success: { kind: "json", schema: rateInternalSchema },
         errorFactory: FrankfurterApiClient.GetRateError,
       },
       options,
@@ -223,7 +230,7 @@ export class FrankfurterApiClient {
    * could not be obtained
    */
   getRates(
-    request: FrankfurterApiClient.GetRatesRequest,
+    request: FrankfurterApiClient.GetRatesRequest = {},
     options?: RequestOptions,
   ): ApiPromise<Rate[], FrankfurterApiClient.GetRatesError> {
     return this.#rawClient.execute(
@@ -246,7 +253,7 @@ export class FrankfurterApiClient {
         body: { kind: "empty" },
       },
       {
-        success: { kind: "json", schema: s.array(s.lazy(() => rateSchema)) },
+        success: { kind: "json", schema: s.array(s.lazy(() => rateInternalSchema)) },
         errorFactory: FrankfurterApiClient.GetRatesError,
       },
       options,
@@ -267,10 +274,10 @@ export namespace FrankfurterApiClient {
   };
 
   export class GetCurrencyError extends ApiError {
-    declare readonly payload: ErrorPayload<Declared<"notFound1", NotFound1>>;
+    declare readonly payload: Declared<"notFoundModel", NotFoundModel> | Undeclared;
 
     static readonly errors: ErrorDecoders<GetCurrencyError> = [
-      { on: 404, kind: "notFound1", decode: { kind: "json", schema: notFound1Schema } },
+      { on: 404, kind: "notFoundModel", decode: { kind: "json", schema: notFoundModelSchema } },
     ];
   }
 
@@ -284,16 +291,24 @@ export namespace FrankfurterApiClient {
   };
 
   export class GetRateError extends ApiError {
-    declare readonly payload: ErrorPayload<
-      | Declared<"unprocessableEntity1", UnprocessableEntity1>
-      | Declared<"notFound1", NotFound1>
-      | Declared<"serviceUnavailable1", ServiceUnavailable1>
-    >;
+    declare readonly payload:
+      | Declared<"unprocessableEntityModel", UnprocessableEntityModel>
+      | Declared<"notFoundModel", NotFoundModel>
+      | Declared<"serviceUnavailableModel", ServiceUnavailableModel>
+      | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRateError> = [
-      { on: 422, kind: "unprocessableEntity1", decode: { kind: "json", schema: unprocessableEntity1Schema } },
-      { on: 404, kind: "notFound1", decode: { kind: "json", schema: notFound1Schema } },
-      { on: 503, kind: "serviceUnavailable1", decode: { kind: "json", schema: serviceUnavailable1Schema } },
+      {
+        on: 422,
+        kind: "unprocessableEntityModel",
+        decode: { kind: "json", schema: unprocessableEntityModelSchema },
+      },
+      { on: 404, kind: "notFoundModel", decode: { kind: "json", schema: notFoundModelSchema } },
+      {
+        on: 503,
+        kind: "serviceUnavailableModel",
+        decode: { kind: "json", schema: serviceUnavailableModelSchema },
+      },
     ];
   }
 
@@ -325,16 +340,24 @@ export namespace FrankfurterApiClient {
   };
 
   export class GetRatesError extends ApiError {
-    declare readonly payload: ErrorPayload<
-      | Declared<"unprocessableEntity1", UnprocessableEntity1>
-      | Declared<"notFound1", NotFound1>
-      | Declared<"serviceUnavailable1", ServiceUnavailable1>
-    >;
+    declare readonly payload:
+      | Declared<"unprocessableEntityModel", UnprocessableEntityModel>
+      | Declared<"notFoundModel", NotFoundModel>
+      | Declared<"serviceUnavailableModel", ServiceUnavailableModel>
+      | Undeclared;
 
     static readonly errors: ErrorDecoders<GetRatesError> = [
-      { on: 422, kind: "unprocessableEntity1", decode: { kind: "json", schema: unprocessableEntity1Schema } },
-      { on: 404, kind: "notFound1", decode: { kind: "json", schema: notFound1Schema } },
-      { on: 503, kind: "serviceUnavailable1", decode: { kind: "json", schema: serviceUnavailable1Schema } },
+      {
+        on: 422,
+        kind: "unprocessableEntityModel",
+        decode: { kind: "json", schema: unprocessableEntityModelSchema },
+      },
+      { on: 404, kind: "notFoundModel", decode: { kind: "json", schema: notFoundModelSchema } },
+      {
+        on: 503,
+        kind: "serviceUnavailableModel",
+        decode: { kind: "json", schema: serviceUnavailableModelSchema },
+      },
     ];
   }
 }

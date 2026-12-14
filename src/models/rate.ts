@@ -1,6 +1,6 @@
 import * as s from "../core/validation/index.js";
-import type { Schema } from "../core/validation/schema.js";
-import { provider2Schema, type Provider2 } from "./provider2.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { providerRateInternalSchema, providerRateSchema, type ProviderRate } from "./provider-rate.js";
 
 export type Rate = {
   /** The date of the rate */
@@ -18,13 +18,30 @@ export type Rate = {
    * consensus filter, or overridden by a currency peg. Omitted on synthesized peg rows where no
    * provider published the quote.
    */
-  providers?: Provider2[];
+  providers?: ProviderRate[];
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
 };
 
-export const rateSchema: Schema<Rate> = s.object<Rate>({
+const rateProperties: s.Shape<Rate> = {
   date: s.dateOnly(),
   base: s.string(),
   quote: s.string(),
   rate: s.float64(),
-  providers: s.optional(s.array(s.lazy(() => provider2Schema))),
+  providers: s.optional(s.array(s.lazy(() => providerRateInternalSchema))),
+};
+
+export const rateInternalSchema: Schema<Rate> = s.object<Rate>(rateProperties, {
+  additionalProperties: s.json(),
 });
+
+export const rateSchema: Schema<Rate> = s.lazySchema(() =>
+  s.object<Rate>(
+    {
+      ...rateProperties,
+      rate: s.float64().check(s.gt(0)),
+      providers: s.optional(s.array(s.lazy(() => providerRateSchema))),
+    },
+    { additionalProperties: s.json() },
+  ),
+);

@@ -75,7 +75,7 @@ export function resolveBaseUrl(server: ServerBase): string {
   let out = server.baseUrl;
   for (const [key, value] of Object.entries(server.variables ?? {})) {
     if (value === undefined) continue;
-    out = out.replaceAll(`{${key}}`, percentEncode(value));
+    out = out.replaceAll(`{${key}}`, value);
   }
   return out;
 }

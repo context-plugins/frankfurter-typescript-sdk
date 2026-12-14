@@ -3,7 +3,7 @@
 > Source: [FrankfurterApiClient](src/client.ts)
 
 <details>
-<summary><code>getCurrencies(request: FrankfurterApiClient.GetCurrenciesRequest, options?: RequestOptions): ApiPromise&lt;Currency[], ApiError&gt;</code></summary>
+<summary><code>getCurrencies(request?: FrankfurterApiClient.GetCurrenciesRequest, options?: RequestOptions): ApiPromise&lt;Currency[], ApiError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -299,12 +299,9 @@ try {
 <dd>
 
 ```ts
-const result = await client.getRate({
-  base: "EUR",
-  quote: "USD",
-  date: "2024-01-15",
-  providers: "ECB,TCMB",
-}).asApiResult();
+const result = await client
+  .getRate({ base: "EUR", quote: "USD", date: "2024-01-15", providers: "ECB,TCMB" })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type Rate
@@ -357,7 +354,7 @@ if (result.ok) {
 </details>
 
 <details>
-<summary><code>getRates(request: FrankfurterApiClient.GetRatesRequest, options?: RequestOptions): ApiPromise&lt;Rate[], FrankfurterApiClient.GetRatesError&gt;</code></summary>
+<summary><code>getRates(request?: FrankfurterApiClient.GetRatesRequest, options?: RequestOptions): ApiPromise&lt;Rate[], FrankfurterApiClient.GetRatesError&gt;</code></summary>
 
 <dl>
 <dd>
@@ -404,16 +401,18 @@ try {
 <dd>
 
 ```ts
-const result = await client.getRates({
-  date: "2024-01-15",
-  from: "2024-01-01",
-  to: "2024-01-31",
-  base: "USD",
-  quotes: "USD,GBP,JPY",
-  providers: "ECB,TCMB",
-  group: Group.Month,
-  expand: Expand.Providers,
-}).asApiResult();
+const result = await client
+  .getRates({
+    date: "2024-01-15",
+    from: "2024-01-01",
+    to: "2024-01-31",
+    base: "USD",
+    quotes: "USD,GBP,JPY",
+    providers: "ECB,TCMB",
+    group: Group.Month,
+    expand: Expand.Providers,
+  })
+  .asApiResult();
 // TODO: Use 'result.status' and 'result.headers' to read the raw response status and headers
 if (result.ok) {
   // TODO: Use 'result.value' of type Rate[]

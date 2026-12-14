@@ -1,6 +1,7 @@
 import type { RequestBody } from "./request-body.js";
 import type { RequestRetryOptions } from "./retry.js";
 import type { RequestLoggingOptions } from "./logging.js";
+import type { HookOptions } from "./hooks.js";
 import type { ResolvedCoreClientOptions } from "./client-options.js";
 import type { StyledParam, Param, ParamPair } from "./param-value.js";
 
@@ -12,7 +13,8 @@ export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | 
  *
  * @remarks
  * Credentials and the server are configured once on the client rather than per call. Three fields
- * of the retry policy and the log level are the two things a single call may shape for itself.
+ * of the retry policy, the log level and its own hooks are what a single call may shape for
+ * itself.
  */
 export type RequestOptions = {
   /** Cancels the call. Aborting rejects the returned promise with the signal's own `reason`. */
@@ -44,6 +46,9 @@ export type RequestOptions = {
    * value that is not a level is dropped and the call logs under the client's settings.
    */
   logging?: RequestLoggingOptions;
+
+  /** Hooks for this call alone, run after the client's. See {@link HookOptions}. */
+  hooks?: HookOptions;
 };
 
 export type RawClientOptions = ResolvedCoreClientOptions & {
@@ -52,9 +57,9 @@ export type RawClientOptions = ResolvedCoreClientOptions & {
   readonly defaultPathParams: readonly Param[];
 };
 
-export type UrlTemplate<Path extends string = string> = {
+export type UrlTemplate = {
   readonly baseUrl: string;
-  readonly subPath: Path;
+  readonly subPath: string;
 };
 
 /**
@@ -66,33 +71,29 @@ export type ServerBase = {
   variables?: Record<string, string> | undefined;
 };
 
-type Placeholders<Path extends string> = Path extends `${string}{${infer Name}}${infer Rest}`
-  ? Name | Placeholders<Rest>
-  : never;
-
-export type PathParamName<Path extends string> = Path extends `${string}{${string}}${string}`
-  ? Placeholders<Path>
-  : Path extends `/${string}`
-    ? never
-    : string;
-
 export type AuthParams = {
   readonly headers: readonly ParamPair[];
   readonly query: readonly ParamPair[];
   readonly cookies: readonly ParamPair[];
 };
 
+/**
+ * The credentials a call would still need before it can be sent, as alternatives: each one a list
+ * of the client options that would all have to be set. `[]` when nothing is missing.
+ */
+export type MissingCredentials = readonly (readonly string[])[];
+
 export type AuthScheme = {
   resolve(signal: AbortSignal): Promise<AuthParams> | AuthParams;
-  hasCredentials(): boolean;
-  invalidate?(): void;
+  missingCredentials(): MissingCredentials;
+  invalidate?(rejected: string | null): boolean;
 };
 
-export type ApiRequest<Path extends string = string> = {
+export type ApiRequest = {
   readonly method: HttpMethod;
-  readonly urlTemplate: UrlTemplate<Path>;
+  readonly urlTemplate: UrlTemplate;
   readonly auth: AuthScheme;
-  readonly pathParams: readonly Param<PathParamName<Path>>[];
+  readonly pathParams: readonly Param[];
   readonly query: readonly StyledParam[];
   readonly headers: readonly Param[];
   readonly body: RequestBody;

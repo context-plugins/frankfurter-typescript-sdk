@@ -10,7 +10,7 @@ Operations the spec leaves untagged are methods on the client rather than on a r
 
 ### getCurrencies
 
-- **Signature**: `getCurrencies(request: FrankfurterApiClient.GetCurrenciesRequest, options?: RequestOptions): ApiPromise<Currency[], ApiError>`
+- **Signature**: `getCurrencies(request?: FrankfurterApiClient.GetCurrenciesRequest, options?: RequestOptions): ApiPromise<Currency[], ApiError>`
 - **Wire**: `GET /currencies`
 - **Auth**: none — public; no credential is sent
 - **Request body**: none — no `Content-Type` header is sent
@@ -37,7 +37,7 @@ Operations the spec leaves untagged are methods on the client rather than on a r
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `CurrencyDetail`
 - **Error**: `FrankfurterApiError` with `kind: "api"`, an instance of `FrankfurterApiClient.GetCurrencyError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"notFound1"` [404] `NotFound1` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"notFoundModel"` [404] `NotFoundModel` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `FrankfurterApiClient.GetCurrencyRequest` (1):
 
@@ -48,7 +48,7 @@ Operations the spec leaves untagged are methods on the client rather than on a r
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `CurrencyDetail` | `currencyDetailSchema` | `src/models/currency-detail.ts` |
-| `NotFound1` | `notFound1Schema` | `src/models/not-found1.ts` |
+| `NotFoundModel` | `notFoundModelSchema` | `src/models/not-found-model.ts` |
 
 ### getProviders
 
@@ -71,7 +71,7 @@ Operations the spec leaves untagged are methods on the client rather than on a r
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `Rate`
 - **Error**: `FrankfurterApiError` with `kind: "api"`, an instance of `FrankfurterApiClient.GetRateError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"unprocessableEntity1"` [422] `UnprocessableEntity1` · `"notFound1"` [404] `NotFound1` · `"serviceUnavailable1"` [503] `ServiceUnavailable1` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"unprocessableEntityModel"` [422] `UnprocessableEntityModel` · `"notFoundModel"` [404] `NotFoundModel` · `"serviceUnavailableModel"` [503] `ServiceUnavailableModel` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `FrankfurterApiClient.GetRateRequest` (4):
 
@@ -85,19 +85,19 @@ Operations the spec leaves untagged are methods on the client rather than on a r
 | Type | Schema value | Source |
 | --- | --- | --- |
 | `Rate` | `rateSchema` | `src/models/rate.ts` |
-| `UnprocessableEntity1` | `unprocessableEntity1Schema` | `src/models/unprocessable-entity1.ts` |
-| `NotFound1` | `notFound1Schema` | `src/models/not-found1.ts` |
-| `ServiceUnavailable1` | `serviceUnavailable1Schema` | `src/models/service-unavailable1.ts` |
+| `UnprocessableEntityModel` | `unprocessableEntityModelSchema` | `src/models/unprocessable-entity-model.ts` |
+| `NotFoundModel` | `notFoundModelSchema` | `src/models/not-found-model.ts` |
+| `ServiceUnavailableModel` | `serviceUnavailableModelSchema` | `src/models/service-unavailable-model.ts` |
 
 ### getRates
 
-- **Signature**: `getRates(request: FrankfurterApiClient.GetRatesRequest, options?: RequestOptions): ApiPromise<Rate[], FrankfurterApiClient.GetRatesError>`
+- **Signature**: `getRates(request?: FrankfurterApiClient.GetRatesRequest, options?: RequestOptions): ApiPromise<Rate[], FrankfurterApiClient.GetRatesError>`
 - **Wire**: `GET /rates`
 - **Auth**: none — public; no credential is sent
 - **Request body**: none — no `Content-Type` header is sent
 - **Returns**: `Rate[]` — a bare `application/json` array; the success type *is* the array, not a wrapper model
 - **Error**: `FrankfurterApiError` with `kind: "api"`, an instance of `FrankfurterApiClient.GetRatesError` — **typed arms**, narrowed on `err.payload.kind`
-- **Error arms**: `"unprocessableEntity1"` [422] `UnprocessableEntity1` · `"notFound1"` [404] `NotFound1` · `"serviceUnavailable1"` [503] `ServiceUnavailable1` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
+- **Error arms**: `"unprocessableEntityModel"` [422] `UnprocessableEntityModel` · `"notFoundModel"` [404] `NotFoundModel` · `"serviceUnavailableModel"` [503] `ServiceUnavailableModel` · `"undeclared"` [any other] `rawBody: ArrayBuffer`
 
 **Fields** — `FrankfurterApiClient.GetRatesRequest` (8):
 
@@ -117,7 +117,7 @@ Operations the spec leaves untagged are methods on the client rather than on a r
 | `Group` | `groupSchema` | `src/models/group.ts` |
 | `Expand` | `expandSchema` | `src/models/expand.ts` |
 | `Rate` | `rateSchema` | `src/models/rate.ts` |
-| `UnprocessableEntity1` | `unprocessableEntity1Schema` | `src/models/unprocessable-entity1.ts` |
-| `NotFound1` | `notFound1Schema` | `src/models/not-found1.ts` |
-| `ServiceUnavailable1` | `serviceUnavailable1Schema` | `src/models/service-unavailable1.ts` |
+| `UnprocessableEntityModel` | `unprocessableEntityModelSchema` | `src/models/unprocessable-entity-model.ts` |
+| `NotFoundModel` | `notFoundModelSchema` | `src/models/not-found-model.ts` |
+| `ServiceUnavailableModel` | `serviceUnavailableModelSchema` | `src/models/service-unavailable-model.ts` |
 
